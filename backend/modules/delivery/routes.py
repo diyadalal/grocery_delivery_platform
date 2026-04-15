@@ -1,21 +1,20 @@
-"""Placeholder delivery scheduling routes."""
-
-from flask import jsonify
+from flask import jsonify, request
 
 from models.user import UserRole
 from modules.auth.decorators import roles_required
 from . import delivery_bp, services
 
+
 delivery_bp.route("/api/delivery/schedule", methods=["POST"])
 roles_required(UserRole.EMPLOYEE, UserRole.MANAGER, UserRole.SUPERADMIN)
 def schedule_delivery():
-    data = request.get_json()
-    orders = data.get("orders")
-
-    if not orders:
-        return jsonify({"error": "No orders provided"}), 400
 
     try:
+        orders = services.get_ready_orders()
+
+        if not orders:
+            return jsonify({"message": "No ready orders"}), 200
+
         result = services.process_deliveries(orders)
         return jsonify(result), 200
 
