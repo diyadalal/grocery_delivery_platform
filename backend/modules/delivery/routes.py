@@ -1,21 +1,16 @@
-from flask import jsonify, request
-
-from models.user import UserRole
+from flask import Blueprint, jsonify
 from modules.auth.decorators import roles_required
-from . import delivery_bp, services
+from models.user import UserRole
 
+from . import services
 
-delivery_bp.route("/api/delivery/schedule", methods=["POST"])
+delivery_bp = Blueprint("delivery", __name__)
+
+delivery_bp.route("/api/delivery/dispatch", methods=["POST"])
 roles_required(UserRole.EMPLOYEE, UserRole.MANAGER, UserRole.SUPERADMIN)
-def schedule_delivery():
-
+def dispatch():
     try:
-        orders = services.get_ready_orders()
-
-        if not orders:
-            return jsonify({"message": "No ready orders"}), 200
-
-        result = services.process_deliveries(orders)
+        result = services.dispatch_orders()
         return jsonify(result), 200
 
     except Exception as e:
